@@ -267,8 +267,17 @@ function ModaleTrajets({ personne, onClose, onDeleted }: {
     const { data, error } = await supabase.from("billets").delete().in("id", ids).select("id");
     if (error || !data || data.length === 0) {
       setSuppression(false);
-      onDeleted(personne.id, 0,
-        "La suppression a échoué (droits insuffisants sur la table billets ?).");
+      let msg: string;
+      if (error) {
+        const reseau = !navigator.onLine || /fetch|network|réseau/i.test(error.message ?? "");
+        msg = reseau
+          ? "La suppression a échoué : pas de connexion au serveur. Vérifie le réseau et réessaie."
+          : `La suppression a échoué : ${error.message}${error.code ? ` (${error.code})` : ""}.`;
+      } else {
+        msg = "Aucun billet supprimé : ils ont peut-être déjà été supprimés. Recharge la page.";
+      }
+      console.error("[SuppressionBillets] delete", { ids, error, data });
+      onDeleted(personne.id, 0, msg);
       return;
     }
 
