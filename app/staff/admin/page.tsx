@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { supabase } from "@/lib/supabase";
 import { getSession } from "@/lib/session";
+import { rafraichirStaff } from "@/lib/staffSession";
 import ThemeProvider from "@/components/ThemeProvider";
 import PushNotificationPanel from "@/components/PushNotificationPanel";
 import ManualBadgeAssign from "@/components/ManualBadgeAssign";
@@ -52,6 +53,8 @@ export default function AdminPage() {
     if (!session || session.type !== "staff") { router.replace("/"); return; }
     setUser(session.user);
     setLoading(false);
+    // Relit les pôles en base : la copie locale peut dater de la connexion
+    rafraichirStaff(session.user).then(setUser);
   }, [router]);
 
   if (loading || !user) return (

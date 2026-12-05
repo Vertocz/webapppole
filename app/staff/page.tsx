@@ -28,6 +28,7 @@ import PwaBanner from "@/components/PwaBanner";
 import NotifModal from "@/components/NotifModal";
 import AnalyseVideoTab from "@/components/analyse/AnalyseVideoTab";
 import { useOngletUrl } from "@/lib/useOngletUrl";
+import { rafraichirStaff } from "@/lib/staffSession";
 
 type View = "billets" | "joueurs" | "analyse" | "tournois" | "gares" | "jeux" | "carte" | "victorinis";
 
@@ -104,9 +105,12 @@ export default function StaffPage() {
       .then(({ data }) => setHasCarte((data ?? []).length > 0));
 
     const loadJoueurs = async () => {
+      // Relit les pôles en base : la copie locale peut dater de la connexion
+      const frais = await rafraichirStaff(u);
+      setUser(frais);
       let query = supabase.from("joueuses").select("id, prenom, nom, numero_tel, categorie");
-      if (u.masculin && !u.feminin) query = query.eq("categorie", "Masculin");
-      else if (u.feminin && !u.masculin) query = query.eq("categorie", "Féminin");
+      if (frais.masculin && !frais.feminin) query = query.eq("categorie", "Masculin");
+      else if (frais.feminin && !frais.masculin) query = query.eq("categorie", "Féminin");
       const { data } = await query.order("prenom", { ascending: true });
       setJoueurs(data ?? []);
       if (data && data.length > 0) setSelectedJoueur(data[0]);
